@@ -18,12 +18,28 @@ const SOURCES = {
   cboe: { n: 'Cboe : présentation du VIX', u: 'https://www.cboe.com/tradable_products/vix/' },
   oic:  { n: 'Options Industry Council : Put/Call Parity', u: 'https://www.optionseducation.org/advancedconcepts/put-call-parity' },
   oicg: { n: 'Options Industry Council : Volatility & the Greeks', u: 'https://www.optionseducation.org/advancedconcepts/volatility-the-greeks' },
-  w:    { n: 'Wikipedia (en)', u: 'https://en.wikipedia.org/wiki/' }
+  fmi:  { n: 'FMI, World Economic Outlook, octobre 2026 (DataMapper)', u: 'https://www.imf.org/external/datamapper/datasets/WEO' },
+  bri:  { n: 'BRI : taux directeurs des banques centrales', u: 'https://data.bis.org/topics/CBPOL' },
+  bce:  { n: 'BCE : taux d’intérêt directeurs', u: 'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html' },
+  fed:  { n: 'Réserve fédérale : Open Market Operations', u: 'https://www.federalreserve.gov/monetarypolicy/openmarket.htm' },
+  boe:  { n: 'Banque d’Angleterre : Bank Rate', u: 'https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate' },
+  boj:  { n: 'Décision de la Banque du Japon du 18 décembre 2026 (Regards of Wallstreet)', u: 'https://www.regardsofwallstreet.com/news/bank-of-japan-rate-decision-december-18-2026-what-time' },
+  cbr:  { n: 'Banque de Russie : taux directeur', u: 'https://www.cbr.ru/eng/press/keypr/' },
+  rte:  { n: 'RTÉ : la Banque de Russie maintient son taux (18 décembre 2026)', u: 'https://www.rte.ie/news/business/2026/1218/1603384-russian-central-bank-keeps-rates-steady/' },
+  nb:   { n: 'Norges Bank : décision de décembre 2026', u: 'https://www.norges-bank.no/en/topics/monetary-policy/Monetary-policy-meetings/2026/december-2026/' },
+  spfr: { n: 'Forbes Middle East : S&P et la perspective de la France (novembre 2026)', u: 'https://www.forbesmiddleeast.com/industry/economy/sp-revises-frances-outlook-to-negative-as-budget-pressures-mount' },
+  atlas: { n: 'AtlasBig : Sovereign Credit Ratings by Country 2026', u: 'https://www.atlasbig.com/finance/credit-ratings-by-country' },
+  ecbs: { n: 'BCE : la cible d’inflation de 2 %', u: 'https://www.ecb.europa.eu/home/search/review/html/price-stability-objective.en.html' },
+  ecbt: { n: 'BCE : The Transmission Protection Instrument (juillet 2022)', u: 'https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.pr220721~973e6e7273.en.html' },
+  bisb: { n: 'BRI, Quarterly Review 2016 : Covered interest parity lost', u: 'https://www.bis.org/publ/qtrpdf/r_qt1609e.htm' },
+  bisfx: { n: 'BRI : enquête triennale sur le marché des changes, avril 2025', u: 'https://www.bis.org/statistics/rpfx25_fx.htm' },
+  esma1: { n: 'ESMA : passage de l’Union européenne à T+1', u: 'https://www.esma.europa.eu/press-news/esma-news/esma-proposes-move-t1-october-2027' },
+  w: { n: 'Wikipedia (en)', u: 'https://en.wikipedia.org/wiki/' }
 };
 /* 'cfa:94' -> {txt, url} ; 'w:Variance_swap' -> lien direct */
 function source(ref) {
   const i = ref.indexOf(':'), k = i < 0 ? ref : ref.slice(0, i), v = i < 0 ? '' : ref.slice(i + 1), s = SOURCES[k];
-  if (k === 'w') return { txt: s.n + ' : ' + v.replace(/_/g, ' '), url: s.u + encodeURI(v) };
+  if (k === 'w') return { txt: s.n + ' : ' + decodeURIComponent(v).replace(/_/g, ' '), url: s.u + v };
   return { txt: s.n + (v ? ', ' + s.p + ' ' + v : ''), url: s.u };
 }
 const THEMES = {
@@ -35,6 +51,13 @@ const THEMES = {
   grecques: { n: 'Grecques & Black-Scholes', c: 'Grecques' },
   vol: { n: 'Volatilité & smile', c: 'Volatilité' },
   taux: { n: 'Options de taux', c: 'Options de taux' },
-  exo: { n: 'Exotiques & structurés', c: 'Exotiques' }
+  exo: { n: 'Exotiques & structurés', c: 'Exotiques' },
+  macro: { n: 'Macro & banques centrales', c: 'Macro' },
+  pays: { n: 'Pays : données, taux et notations', c: 'Données pays' },
+  histoire: { n: 'Histoire de la finance & crises', c: 'Histoire & crises' },
+  culture: { n: 'Culture financière', c: 'Culture finance' },
+  actions: { n: 'Actions & portefeuille', c: 'Actions' },
+  change: { n: 'Change & matières premières', c: 'Change & matières' },
+  regul: { n: 'Risque & régulation', c: 'Risque & régulation' }
 };
 const NIVEAUX = ['', 'Junior', 'Confirmé', 'Senior', 'Expert'];

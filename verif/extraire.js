@@ -1,9 +1,9 @@
 /* Génère de nombreux tirages de chaque exercice pour verif.py. Usage : node verif/extraire.js > verif/tirages.json */
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const src = ['maths', 'sources', 'verifies', 'questions', 'calculs', 'cas', 'moteur'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
+const src = ['maths', 'sources', 'verifies', 'questions', 'culture', 'calculs', 'chiffres', 'donnees', 'cas', 'moteur'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
 const fin = `
 ;(() => {
-  const err = [], out = { calculs: {}, curseurs: {}, bs: [], oblig: [] };
+  const err = [], out = { calculs: {}, curseurs: {}, donnees: {}, bs: [], oblig: [] };
   for (const id of Object.keys(INDEX)) {
     const N = INDEX[id].k === 'qcm' ? 3 : 400;
     for (let g = 1; g <= N; g++) {
@@ -19,6 +19,7 @@ const fin = `
       q.s.forEach(s => { if (!SOURCES[s.split(':')[0]]) err.push(id + ' source inconnue ' + s); });
       if (q.k === 'calcul') { const b = q.choix.find(c => c.ok).h; if (!q.e.includes(b.replace(/^[+]|^(Acheter|Vendre) | contrats$| M€$| €$| %$| pb$/g, '').replace(/ (€|%|M€|pb)$/, ''))) err.push(id + ' : réponse absente de l’explication ' + b + ' / ' + q.e); }
       if (q.k === 'calcul') (out.calculs[id] = out.calculs[id] || []).push([q.p, q.a]);
+      if (q.k === 'donnee') (out.donnees[id] = out.donnees[id] || []).push([q.p, q.a, q.choix.map(c => [c.h, c.ok])]);
       if (q.k === 'curseur') { (out.curseurs[id] = out.curseurs[id] || []).push([q.p, q.a]); if (q.a < q.curseur.min || q.a > q.curseur.max) err.push(id + ' hors curseur ' + q.a); }
     }
   }
@@ -32,6 +33,9 @@ const fin = `
   /* tirage : révisions, niveaux, répétition espacée */
   const E = neuf(); E.sel = ['vol']; const t = tirer(E, 10, r); out.tirage = t.length === 10 && t.every(i => INDEX[i].t === 'vol');
   E.opt.niv = 4; out.tirage4 = tirer(E, 5, r).every(i => INDEX[i].l === 4);
+  /* aucune répétition dans une partie, ni avec la partie précédente */
+  const P = neuf(); out.sansRepetition = true;
+  for (let n = 0; n < 400; n++) { P.sel = n % 4 ? Object.keys(THEMES) : r.m(Object.keys(THEMES)).slice(0, 3); const av = new Set((P.vu || []).slice(-10)), L = tirer(P, n % 5 ? 10 : 25, r); if (new Set(L).size !== L.length || L.some(i => av.has(i))) out.sansRepetition = false; L.forEach(i => noter(P, instancier(i, n + 1), r.f() < .5, 0)); }
   const q = instancier('v1', 1); noter(E, q, true, 0); noter(E, q, true, 0); out.srs = E.q.v1.b === 1 && E.q.v1.d === jour() + 1; noter(E, q, false, 0); out.srs = out.srs && dues(E).includes('v1');
   return JSON.stringify(out);
 })()`;

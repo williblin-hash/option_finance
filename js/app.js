@@ -7,6 +7,9 @@ function valide(x) {
   const n = neuf();
   if (!x || typeof x !== 'object' || typeof x.xp !== 'number') return null;
   const o = Object.assign(n, x); o.opt = Object.assign(neuf().opt, x.opt); o.serie = Object.assign(neuf().serie, x.serie);
+  if (!Array.isArray(o.vu)) o.vu = [];
+  /* mise à jour : les nouveaux thèmes sont cochés d’office, une seule fois */
+  if (x.v !== 2) { o.sel = [...(Array.isArray(x.sel) ? x.sel : []), 'macro', 'pays', 'histoire', 'culture', 'actions', 'change', 'regul']; o.v = 2; }
   ['q', 'th', 'h'].forEach(k => { if (typeof o[k] !== 'object' || !o[k]) o[k] = {}; });
   o.sel = (Array.isArray(o.sel) ? o.sel : []).filter(t => THEMES[t]); if (!o.sel.length) o.sel = Object.keys(THEMES);
   return o;
@@ -71,7 +74,7 @@ function poser() {
   vue.innerHTML = `
   <div class="haut"><button class="ferme" aria-label="Quitter la partie">×</button><div class="barre"><i style="width:${S.i / S.file.length * 100}%"></i></div><span class="combo">${S.combo > 1 ? '×' + S.combo : ''}</span></div>
   ${S.cas ? `<h1>${S.cas.n}</h1><div class="contexte">${S.cas.ctx}</div>` : ''}
-  <div class="meta">${S.cas ? `Étape ${S.i + 1} sur ${S.file.length}` : `${THEMES[q.t].c} · ${NIVEAUX[q.l]} · ${GENRES[q.k]}${q.retour ? ' · deuxième essai' : ''}`}<span id="temps" class="num" style="float:right"></span></div>
+  <div class="meta">${S.cas ? `Étape ${S.i + 1} sur ${S.file.length}` : `${THEMES[q.t].c} · ${NIVEAUX[q.l]} · ${GENRES[q.k]}`}<span id="temps" class="num" style="float:right"></span></div>
   <h2 class="question" tabindex="-1">${q.q}</h2>
   ${q.svg || ''}
   ${q.curseur ? `<div id="zone"></div><div class="valeur" id="val"></div><input type="range" id="cur" aria-label="Ta réponse" min="${q.curseur.min}" max="${q.curseur.max}" step="${q.curseur.pas}" value="${(q.curseur.min + q.curseur.max) / 2}"><button class="gros" id="valider" style="margin-top:12px">Valider</button>`
@@ -98,22 +101,21 @@ function repondre(v, cur, temps) {
   if (q.curseur) { $('#cur').disabled = true; $('#valider').remove(); }
   $$('.choix button').forEach((b, i) => { b.disabled = true; if (q.choix[i].ok) b.classList.add('bon'); else if (i === v) b.classList.add('faux'); });
   let gain = 0;
-  if (!q.retour) {
+  {
     S.n++;
     if (ok) { S.ok++; S.combo++; S.best = Math.max(S.best, S.combo); } else { S.combo = 0; S.rate.push(q); }
     if (S.cas) { /* un cas compte comme une seule question, notée à la fin */ gain = ok ? 10 * q.l : 0; E.xp += gain; }
     else {
+      /* une question ratée ne revient jamais dans la même partie : elle va dans « À revoir » */
       gain = noter(E, q, ok, S.combo - 1);
-      /* question ratée : elle revient un peu plus loin, avec de nouveaux chiffres si c’est un calcul */
-      if (!ok) S.file.splice(Math.min(S.i + 4, S.file.length), 0, Object.assign(instancier(q.id, graine()), { retour: true }));
     }
     S.xp += gain; sauver();
   }
-  const refs = q.s.map(source), num = q.k === 'calcul' || q.k === 'curseur' || q.k === 'cas' || VERIFIES.has(q.id);
+  const refs = q.s.map(source), num = q.k === 'calcul' || q.k === 'curseur' || q.k === 'cas' || (q.k === 'donnee' && !/_(dette|solde)$/.test(q.id)) || VERIFIES.has(q.id);
   const sujet = encodeURIComponent('Erreur possible : question ' + q.id), dernier = S.i === S.file.length - 1;
   $('#retour').innerHTML = `<div class="retour ${ok ? 'ok' : 'ko'}"><h3>${ok ? 'Exact' + (gain ? ` · +${gain} XP` : '') : temps ? 'Temps écoulé' : v === -1 ? 'À retenir' : cur ? 'Raté : ' + q.curseur.f(q.a) : 'Pas tout à fait'}</h3>
   <p>${q.e}</p>${q.piege ? `<div class="piege"><b>Attention.</b> ${q.piege}</div>` : ''}
-  <div class="refs">Sources<ul>${refs.map(r => `<li>${r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.txt}</a>` : r.txt}</li>`).join('')}</ul>${num ? 'Résultat recalculé par un programme indépendant. ' : ''}<a href="https://github.com/williblin-hash/option_finance/issues/new?title=${sujet}" target="_blank" rel="noopener">Signaler une erreur</a></div></div>
+  <div class="refs">Sources<ul>${refs.map(r => `<li>${r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.txt}</a>` : r.txt}</li>`).join('')}</ul>${num ? '' + (q.k === 'donnee' ? 'Donnée contrôlée auprès d’une deuxième source. ' : 'Résultat recalculé par un programme indépendant. ') + '' : ''}<a href="https://github.com/williblin-hash/option_finance/issues/new?title=${sujet}" target="_blank" rel="noopener">Signaler une erreur</a></div></div>
   <button class="gros suite">${dernier ? 'Voir le bilan' : 'Continuer'}</button>`;
   $('.suite').onclick = () => { S.i++; if (S.i < S.file.length) poser(); else bilan(); };
   $('.suite').focus({ preventScroll: true });
@@ -124,7 +126,7 @@ function bilan() {
   const T = S, p = T.ok / T.n;
   if (T.cas && T.n === T.file.length) { T.xp += noter(E, { id: T.cas.id, t: null, l: T.cas.l }, p >= .75, 0); sauver(); }
   document.body.classList.remove('jeu'); S = null;
-  const pt = {}; T.file.slice(0, T.i + 1).filter(q => !q.retour).slice(0, T.n).forEach(q => { const x = pt[q.t] = pt[q.t] || [0, 0]; x[0]++; if (!T.rate.includes(q)) x[1]++; });
+  const pt = {}; T.file.slice(0, T.i + 1).slice(0, T.n).forEach(q => { const x = pt[q.t] = pt[q.t] || [0, 0]; x[0]++; if (!T.rate.includes(q)) x[1]++; });
   vue.innerHTML = `<div class="score"><strong>${T.ok}/${T.n}</strong><p class="doux" style="margin-top:10px">+${T.xp} XP${T.best > 2 ? ` · ${T.best} bonnes réponses d’affilée` : ''}</p>
   <h1>${p === 1 ? 'Sans faute.' : p >= .8 ? 'Très solide.' : p >= .5 ? 'Bonne base, encore des pièges à déminer.' : 'C’est là qu’on apprend le plus.'}</h1></div>
   ${T.cas ? '' : `<h2>Par thème</h2><div class="liste">${Object.entries(pt).map(([t, [n, k]]) => `<div><span>${THEMES[t].n}</span><span class="num">${k}/${n}</span></div>`).join('')}</div>`}
@@ -197,11 +199,12 @@ function progres() {
 function pageSources() {
   const u = {}; const add = (s, id) => s.forEach(x => { const k = x.split(':')[0]; (u[k] = u[k] || new Set()).add(id); });
   Object.values(BANQUE).flat().forEach(x => add(x[6], x[0]));
-  [CALCULS, GRAPHES, CURSEURS].forEach(o => Object.entries(o).forEach(([i, x]) => add(x[2], i))); CAS.forEach(c => add(c.s, c.id));
+  [CALCULS, GRAPHES, CURSEURS, DONNEES].forEach(o => Object.entries(o).forEach(([i, x]) => add(x[2], i))); CAS.forEach(c => add(c.s, c.id));
   vue.innerHTML = `<h1>Sources</h1><p>Chaque réponse cite ses références, avec la page ou la section quand elle existe. Les calculs, et les affirmations qui peuvent être testées par le calcul, sont vérifiés par un programme séparé.</p>
   <h2>Ouvrages et documents</h2><div class="liste">${Object.entries(SOURCES).filter(([k]) => u[k]).sort((a, b) => u[b[0]].size - u[a[0]].size).map(([k, s]) => `<div><span>${s.u ? `<a href="${s.u}" target="_blank" rel="noopener">${s.n}</a>` : s.n}</span><span class="doux num">${u[k].size}</span></div>`).join('')}</div>
   <p class="doux petit" style="margin-top:10px">Le nombre indique combien de questions s’appuient sur la source.</p>
   <h2>Contenu</h2><div class="liste">${Object.entries(THEMES).map(([t, x]) => { const n = Object.values(INDEX).filter(i => i.t === t); return `<div><span>${x.n}</span><span class="doux num">${n.length}</span></div>`; }).join('')}<div><span>Cas de desk</span><span class="doux num">${CAS.length}</span></div></div>
+  <h2>Données pays</h2><p>Chiffres du FMI, édition d’octobre 2026, pour les années 2022 à 2025 : les plus récents peuvent être révisés. Notations et taux directeurs relevés au ${RELEVE}.</p>
   <h2>Limites</h2><p>Les formules sont des modèles : Black-Scholes, Bachelier ou une intensité de défaut constante simplifient la réalité. Les niveaux de marché des exercices sont inventés. Rien ici n’est un conseil d’investissement.</p>`;
 }
 

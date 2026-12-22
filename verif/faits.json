@@ -1,0 +1,579 @@
+{
+"ma1": [
+"C \\+ I \\+ G|consumption.{0,80}investment"
+],
+"ma2": [
+"2%",
+"symmetric"
+],
+"ma3": [
+"maximum employment|maximizing employment",
+"stable prices|stabilizing prices"
+],
+"ma4": [
+"Taylor principle",
+"more than one|greater than"
+],
+"ma5": [
+"0\\.5"
+],
+"ma6": [
+"long-?(er)?[- ]term",
+"balance sheet"
+],
+"ma7": [
+"unemployment",
+"Friedman",
+"Phelps"
+],
+"ma8": [
+"recession"
+],
+"ma9": [
+"nominal",
+"real interest"
+],
+"ma10": [
+"domestically produced"
+],
+"ma11": [
+"growth"
+],
+"ma12": [
+"50"
+],
+"ma13": [
+"food",
+"energy"
+],
+"ma14": [
+"farm",
+"first Friday"
+],
+"ma15": [
+"2 ?(%|percent)",
+"Federal Reserve"
+],
+"ma16": [
+"fixed",
+"free capital|capital mov",
+"independent monetary"
+],
+"ma17": [
+"velocity"
+],
+"ma18": [
+"21 July 2022",
+"unwarranted"
+],
+"ma19": [
+"1970s",
+"unemployment"
+],
+"ma20": [
+"Keynes",
+"Krugman",
+"Japan"
+],
+"ma21": [
+"unemployment",
+"empirical"
+],
+"ma22": [
+"private",
+"interest rate"
+],
+"ma23": [
+"saving",
+"investment"
+],
+"ma24": [
+"reserve currency",
+"Bretton Woods"
+],
+"ma25": [
+"negative",
+"potential"
+],
+"hi1": [
+"22\\.6"
+],
+"hi2": [
+"September 15, 2008",
+"largest"
+],
+"hi3": [
+"August 15, 1971|15 August 1971",
+"1973"
+],
+"hi4": [
+"Russia",
+"\\$3\\.6",
+"Merton",
+"Scholes"
+],
+"hi5": [
+"February 1637"
+],
+"hi6": [
+"16 September 1992",
+"Soros",
+"1 billion"
+],
+"hi7": [
+"1602"
+],
+"hi8": [
+"89",
+"July 8, 1932|July 1932",
+"1954"
+],
+"hi9": [
+"20%|20 percent|20\\.0",
+"1981"
+],
+"hi10": [
+"IBM",
+"World Bank",
+"1981"
+],
+"hi11": [
+"1994",
+"Exxon",
+"Masters"
+],
+"hi12": [
+"Federal Reserve",
+"February",
+"Citron",
+"Mexic"
+],
+"hi13": [
+"37\\.63",
+"Cushing"
+],
+"hi14": [
+"whatever it takes",
+"26 July 2012|July 2012"
+],
+"hi15": [
+"53\\.5"
+],
+"hi16": [
+"827",
+"88888",
+"1995"
+],
+"hi17": [
+"4\\.9",
+"50 billion|49\\.9"
+],
+"hi18": [
+"total return swap",
+"5\\.5"
+],
+"hi19": [
+"interest rate",
+"uninsured",
+"March 10, 2023"
+],
+"hi20": [
+"16 billion|17 billion|17\\.\\d billion|16\\.\\d billion",
+"zero",
+"3 billion|3\\.\\d+ billion"
+],
+"hi21": [
+"1720",
+"Newton"
+],
+"hi22": [
+"April 26, 1973|1973",
+"1973"
+],
+"hi23": [
+"pension",
+"Bank of England",
+"28 September",
+"collateral|margin"
+],
+"hi24": [
+"1 January 1999",
+"2002"
+],
+"hi25": [
+"1913",
+"Morgan"
+],
+"hi26": [
+"1987",
+"futures"
+],
+"hi27": [
+"2 July 1997",
+"baht"
+],
+"hi28": [
+"Thales",
+"olive"
+],
+"hi29": [
+"36 minutes",
+" 1,000 points|998"
+],
+"hi30": [
+"Mississippi",
+"1720",
+"paper"
+],
+"hi31": [
+"February 5, 2018, the VIX closed 37\\.32"
+],
+"hi32": [
+"65 billion|64\\.8 billion",
+"Markopolos",
+"December"
+],
+"cu1": [
+"95%|95 percent"
+],
+"cu2": [
+"BBB-",
+"Baa3"
+],
+"cu3": [
+"price-weighted",
+"1896"
+],
+"cu4": [
+"31 December 1987|December 31, 1987",
+"1,?000",
+"15%"
+],
+"cu5": [
+"1930",
+"central banks"
+],
+"cu6": [
+"novation"
+],
+"cu7": [
+"12-character|twelve|12 character"
+],
+"cu8": [
+"pension"
+],
+"cu9": [
+"high.water mark",
+"20%"
+],
+"cu10": [
+"bid",
+"spread|ask"
+],
+"cu11": [
+"largest asset manager",
+"1988",
+"Aladdin"
+],
+"cu12": [
+"auction",
+"France"
+],
+"cu13": [
+"GameStop",
+"Volkswagen"
+],
+"cu14": [
+"large"
+],
+"cu15": [
+"1997",
+"1995",
+"Merton"
+],
+"cu16": [
+"twelve|12",
+"seven|7",
+"New York"
+],
+"cu17": [
+"renminbi|yuan",
+"October 2016"
+],
+"cu18": [
+"does not|messag",
+"Russia"
+],
+"cu19": [
+"close-out|netting",
+"Credit Support Annex"
+],
+"cu20": [
+"Duisenberg",
+"Trichet",
+"Draghi",
+"Lagarde",
+"eight"
+],
+"cu21": [
+"Taleb",
+"hindsight|rationali"
+],
+"cu22": [
+"May 28, 2024|28 May 2024",
+"11 October 2027|October 2027"
+],
+"cu23": [
+"authorized participant",
+"index"
+],
+"cu24": [
+"Warsh",
+"May 22, 2026",
+"2018"
+],
+"ac1": [
+"systematic"
+],
+"ac2": [
+"Gordon"
+],
+"ac3": [
+"cash",
+"minority|non-controlling",
+"preferred"
+],
+"ac4": [
+"capital structure"
+],
+"ac5": [
+"dividend",
+"price"
+],
+"ac6": [
+"capital structure"
+],
+"ac7": [
+"tax",
+"market value"
+],
+"ac8": [
+"correlat",
+"variance"
+],
+"ac9": [
+"risk-free",
+"standard deviation"
+],
+"ac10": [
+"semi-strong",
+"publicly"
+],
+"ac11": [
+"S mall .{0,25}M inus B ig",
+"H igh .{0,30}M inus L ow",
+"Carhart",
+"2015"
+],
+"ac12": [
+"standard deviation"
+],
+"ac13": [
+"theoretical ex-rights|discount"
+],
+"ac14": [
+"earnings per share"
+],
+"ac15": [
+"tangency|tangent|market portfolio",
+"beta"
+],
+"ac16": [
+"fraction",
+"growth rate|logarithm|wealth"
+],
+"ac17": [
+"hedg|beta"
+],
+"fx1": [
+"base currency"
+],
+"fx2": [
+"covered interest"
+],
+"fx3": [
+"low|lower",
+"borrow"
+],
+"fx4": [
+"won",
+"rupee",
+"real"
+],
+"fx5": [
+"covered interest parity|CIP",
+"dollar"
+],
+"fx6": [
+"backwardation",
+"storage"
+],
+"fx7": [
+"roll"
+],
+"fx8": [
+"benefit|premium",
+"storage|inventor"
+],
+"fx9": [
+"two-thirds|benchmark|majority",
+"North Sea"
+],
+"fx10": [
+"3[:-]2[:-]1|refin",
+"spark spread"
+],
+"fx11": [
+"Economist",
+"basket"
+],
+"fx12": [
+"9\\.6 trillion",
+"28%",
+"89"
+],
+"fx13": [
+"7\\.75",
+"7\\.85"
+],
+"fx14": [
+"spot",
+"forward",
+"most"
+],
+"fx15": [
+"25",
+"delta"
+],
+"fx16": [
+"31\\.1034768"
+],
+"fx17": [
+"Baghdad",
+"1960",
+"Venezuela",
+"Vienna"
+],
+"re1": [
+"99%|1%|expected shortfall"
+],
+"re2": [
+"normal|quantile"
+],
+"re3": [
+"97\\.5",
+"backtest|elicitab"
+],
+"re4": [
+"4\\.5%",
+"2\\.5%",
+"3%"
+],
+"re5": [
+"30 days",
+"Net Stable Funding"
+],
+"re6": [
+"clearing",
+"trade repositor"
+],
+"re7": [
+"unbundl|research"
+],
+"re8": [
+"fair value.{0,40}profit and loss",
+"amorti[sz]ed cost"
+],
+"re9": [
+"99\\.5"
+],
+"re10": [
+"proprietary trading",
+"Dodd"
+],
+"re11": [
+"credit quality|counterparty"
+],
+"re12": [
+"creditors",
+"depositors"
+],
+"re13": [
+"variation margin",
+"initial margin"
+],
+"re14": [
+"1974",
+"Basel"
+],
+"re15": [
+"counterparty",
+"default"
+],
+"re16": [
+"12.month",
+"lifetime|IAS 39"
+],
+"pa1": [
+"A\\+",
+"negative",
+"November 27|Nov 27"
+],
+"pa2": [
+"23 Dec\\. 2\\.75 2\\.90 - 3\\.15"
+],
+"pa3": [
+"December 10 25 0 4\\.00-4\\.25",
+"September 17 25 0 3\\.75-4\\.00"
+],
+"pa4": [
+"Bank Rate held at 4%",
+"raised them in November",
+"Current inflation rate 3\\.6%"
+],
+"pa5": [
+"1\\.5",
+"2024",
+"negative"
+],
+"pa6": [
+"Swiss"
+],
+"pa7": [
+"14%"
+],
+"pa8": [
+"May 16, 2025|16 May 2025",
+"August 1, 2023|2023",
+"2011"
+],
+"pa9": [
+"3%",
+"60%"
+],
+"pa10": [
+"0\\.35",
+"2009",
+"500 billion"
+],
+"pa11": [
+"Bulgaria",
+"2026",
+"Croatia",
+"2023"
+],
+"pa12": [
+"withdr",
+"2022"
+]
+}

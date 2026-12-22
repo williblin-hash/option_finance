@@ -331,6 +331,38 @@ for i, f in A.items():
     if ok: passes.add(i)
     else: echecs.append('affirmation ' + i)
 
+# ---------- macro, actions, change, risque ----------
+A['ma5'] = lambda: 4 + 2 + .5 * (4 - 2) + .5 * 1 == 7.5
+A['ma9'] = lambda: proche((1.05 / 1.03 - 1) * 100, 1.94, 1e-2, 5e-3)
+A['ma11'] = lambda: proche(optimize.brentq(lambda s: (100 * 1.04 - s * 1.02) / 1.02 - 100, -10, 10), 1.96, 1e-2, 5e-3)
+A['ma17'] = lambda: proche((1.06 / 1.02 - 1) * 100, 4, .03)
+A['ac1'] = lambda: 3 + 1.2 * 5 == 9
+A['ac2'] = lambda: proche(sum(3 * 1.03 ** k / 1.08 ** (k + 1) for k in range(1500)), 60)
+A['ac7'] = lambda: proche(.6 * 10 + .4 * 5 * .75, 7.5)
+A['ac8'] = lambda: proche(R(np.array([.5, .5]) @ np.diag([400., 400.]) @ np.array([.5, .5])), 14.142, 1e-4)
+A['ac9'] = lambda: (10 - 3) / 14 == .5
+A['ac13'] = lambda: proche(48 / 5, 9.6)
+A['ac14'] = lambda: proche((1 / .95 - 1) * 100, 5.3, 1e-2)
+A['ac16'] = lambda: proche(optimize.minimize_scalar(lambda f: -(.55 * math.log(1 + f) + .45 * math.log(1 - f)), bounds=(0, .9), method='bounded').x, .1, 1e-3)
+A['ac17'] = lambda: proche((1.3 * 100 - 30) / 100, 1)
+A['fx2'] = lambda: proche(1.10 * 1.04 / 1.02, 1.1216, 1e-4)
+A['fx7'] = lambda: (lambda F: F(0) / F(1) - 1 < 0)(lambda t: 100 * E(.05 * t))
+A['re2'] = lambda: proche(np.random.default_rng(9).standard_normal((400000, 10)).sum(1).std(), 3.16, 5e-3)
+def _(): es = norm.pdf(norm.ppf(.975)) / .025; return proche(es, norm.ppf(.99), .01)
+A['re3'] = _
+
+# ---------- données pays : recalcul à partir des chiffres bruts ----------
+brut = (ICI / '../js/chiffres.js').read_text(encoding='utf8'); CH = json.loads(brut.split('CHIFFRES = ')[1].split(';\n')[0])
+for k, L in D['donnees'].items():
+    ok = True
+    for p, a, choix in L:
+        if k[:2] == 'n_' and k[2:] in CH: ok &= CH[k[2:]][p['c']][p['a'] - 2020] == a
+        elif k[:2] == 'm_':
+            v = [CH[k[2:]][c][p['a'] - 2020] for c in p['out']]; ok &= v[0] == (max if p['haut'] else min)(v) and len(set(v)) == 4
+        ok &= sum(x[1] for x in choix) == 1 and len({x[0] for x in choix}) == 4
+    if ok: passes.add(k)
+    else: echecs.append('donnée ' + k)
+
 # ---------- cas de desk ----------
 q = lambda n, a, b, tol: None if abs(a - b) <= tol else echecs.append(f'cas {n} : {a} attendu {b}')
 pr = 2 * bach(.03, .03, .25, .008) * 8.5 * 1e8
@@ -345,9 +377,9 @@ q('base', 98.4 - 130.5 * .755, -.1275, 1e-9); q('irr', (130.5 * .755 + 1.25 - 99
 q('c1', .5 * 1e4, 5000, 0); q('c2', (max(70, 90) - 100) * 1e4 - 5000, -105000, 0); q('c3', (min(130, 115) - 100) * 1e4 - 5000, 145000, 0)
 
 echecs += D['err']
-tr = [k for k in ('tirage', 'tirage4', 'srs') if not D[k]]; echecs += tr
+tr = [k for k in ('tirage', 'tirage4', 'srs', 'sansRepetition') if not D[k]]; echecs += tr
 print(f"{len(passes)} questions vérifiées par le calcul sur {D['nb']}, {sum(map(len, D['calculs'].values()))} tirages recalculés")
 print('ECHECS :' if echecs else 'Aucun échec.'); [print(' -', e) for e in echecs]
-qs = sorted(i for i in passes if i[:2] not in ('k_', 's_'))
+qs = sorted(i for i in passes if i[:2] not in ('k_', 's_', 'n_', 'm_'))
 if not echecs: (ICI / '../js/verifies.js').write_text("/* Généré par verif/verif.py : affirmations contrôlées numériquement. */\n'use strict';\nconst VERIFIES = new Set(" + json.dumps(qs) + ');\n', encoding='utf8')
 sys.exit(bool(echecs))

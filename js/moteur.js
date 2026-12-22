@@ -16,7 +16,8 @@ Object.entries(BANQUE).forEach(([t, L]) => L.forEach(x => { INDEX[x[0]] = { t, l
 Object.entries(CALCULS).forEach(([id, [t, l]]) => { INDEX[id] = { t, l, k: 'calcul' }; });
 Object.entries(GRAPHES).forEach(([id, [t, l]]) => { INDEX[id] = { t, l, k: 'graphe' }; });
 Object.entries(CURSEURS).forEach(([id, [t, l]]) => { INDEX[id] = { t, l, k: 'curseur' }; });
-const GENRES = { qcm: 'Compréhension', calcul: 'Calcul', graphe: 'Graphique', curseur: 'Curseur', cas: 'Cas de desk' };
+Object.entries(DONNEES).forEach(([id, [t, l]]) => { INDEX[id] = { t, l, k: 'donnee' }; });
+const GENRES = { donnee: 'Donnée', qcm: 'Compréhension', calcul: 'Calcul', graphe: 'Graphique', curseur: 'Curseur', cas: 'Cas de desk' };
 
 /* Réponses proposées pour un calcul : la bonne + trois erreurs, toutes distinctes une fois affichées */
 function propositions(g, r) {
@@ -39,10 +40,10 @@ function instancier(id, graine) {
     const [, , q, c, e, piege, s] = m.x;
     return Object.assign(o, { q, choix: r.m(c.map((h, i) => ({ h, ok: i === 0 }))), e, piege, s });
   }
-  const [, , s, gen] = (m.k === 'calcul' ? CALCULS : m.k === 'graphe' ? GRAPHES : CURSEURS)[id], g = gen(r);
-  Object.assign(o, { q: g.q, e: g.e, s, p: g.p, a: g.a });
+  const [, , s, gen] = (m.k === 'calcul' ? CALCULS : m.k === 'graphe' ? GRAPHES : m.k === 'donnee' ? DONNEES : CURSEURS)[id], g = gen(r);
+  Object.assign(o, { q: g.q, e: g.e, s: g.s || s, p: g.p, a: g.a });
   if (m.k === 'calcul') o.choix = propositions(g, r);
-  if (m.k === 'graphe') { o.svg = g.svg; o.choix = r.m(g.choix.map((h, i) => ({ h, ok: i === 0 }))); }
+  if (m.k === 'graphe' || m.k === 'donnee') { o.svg = g.svg; o.choix = r.m(g.choix.map((h, i) => ({ h, ok: i === 0 }))); }
   if (m.k === 'curseur') o.curseur = g;
   return o;
 }
@@ -50,7 +51,7 @@ function instancier(id, graine) {
 /* ---------- Progression ---------- */
 const INTERVALLES = [0, 1, 3, 7, 16, 35, 90];
 const jour = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
-const neuf = () => ({ v: 1, xp: 0, serie: { d: 0, n: 0, max: 0 }, q: {}, th: {}, sel: Object.keys(THEMES), opt: { chrono: false, long: 10, niv: 0 }, h: {} });
+const neuf = () => ({ v: 2, xp: 0, serie: { d: 0, n: 0, max: 0 }, q: {}, th: {}, sel: Object.keys(THEMES), opt: { chrono: false, long: 10, niv: 0 }, h: {} });
 const forceTheme = (E, t) => E.th[t] === undefined ? 1.6 : E.th[t];
 /* Maîtrise d’un thème : part des boîtes gagnées, plafonnée à la boîte 4 */
 function maitrise(E, t) {
@@ -58,6 +59,8 @@ function maitrise(E, t) {
   return ids.reduce((s, i) => s + Math.min(E.q[i] ? E.q[i].b : 0, 4) / 4, 0) / ids.length;
 }
 const dues = (E, th) => Object.keys(E.q).filter(i => INDEX[i] && (!th || th.includes(INDEX[i].t)) && E.q[i].d <= jour());
+/* Ratées aujourd’hui : disponibles dans « À revoir », mais pas resservies dans la partie suivante */
+const fraiches = E => new Set(E.vu || []);
 function noter(E, q, ok, combo) {
   const id = q.id, x = E.q[id] || { b: 0, d: 0, n: 0, r: 0 }, j = jour();
   x.n++;
@@ -86,18 +89,20 @@ function rang(xp) {
 /* Tirage : révisions dues d’abord (40 % au plus), puis thème au hasard, puis niveau proche du tien */
 function tirer(E, nb, r, o = {}) {
   const th = o.themes || E.sel, pris = new Set(), out = [];
-  const D = r.m(dues(E, th)), max = o.revision ? nb : Math.ceil(nb * .4);
+  const recent = fraiches(E), D = r.m(dues(E, th).filter(i => o.revision || !recent.has(i))), max = o.revision ? nb : Math.ceil(nb * .4);
   D.slice(0, max).forEach(i => { pris.add(i); out.push(i); });
   if (!o.revision) {
     let garde = 0;
     while (out.length < nb && garde++ < 2000) {
       const t = r.c(th), ids = Object.keys(INDEX).filter(i => INDEX[i].t === t && !pris.has(i) && (!E.opt.niv || INDEX[i].l === E.opt.niv));
       if (!ids.length) continue;
-      const f = forceTheme(E, t), w = ids.map(i => Math.exp(-Math.abs(INDEX[i].l - f - .2) * 1.3) * (E.q[i] ? (INDEX[i].k === 'qcm' ? .15 : .5) : 1));
+      const f = forceTheme(E, t), w = ids.map(i => Math.exp(-Math.abs(INDEX[i].l - f - .2) * 1.3) * (E.q[i] ? (INDEX[i].k === 'qcm' ? .15 : .5) : 1) * (recent.has(i) ? 1e-6 : 1));
       let x = r.f() * w.reduce((a, b) => a + b, 0), k = 0;
       while ((x -= w[k]) > 0 && k < ids.length - 1) k++;
       pris.add(ids[k]); out.push(ids[k]);
     }
   }
+  /* mémoire des 60 dernières questions, pour varier d’une partie à l’autre */
+  E.vu = [...(E.vu || []).filter(i => !pris.has(i)), ...out].slice(-60);
   return r.m(out);
 }
